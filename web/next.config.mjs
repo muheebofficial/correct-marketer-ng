@@ -18,7 +18,10 @@ const nextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/free-guide", destination: "/free-guide/index.html" }],
+      beforeFiles: [
+        { source: "/free-guide", destination: "/free-guide/index.html" },
+        { source: "/100-websites", destination: "/100-websites/index.html" },
+      ],
       afterFiles: [],
       fallback: [],
     };

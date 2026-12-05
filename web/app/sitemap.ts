@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getPosts(),
   ]);
   const now = new Date();
-  const fixed = ["/", "/services", "/industries", "/case-studies", "/about", "/blog", "/tools", ...tools.map((t) => t.href), "/audits", "/contact", "/privacy", "/terms", "/cookies"];
+  const fixed = ["/", "/services", "/industries", "/case-studies", "/about", "/blog", "/tools", ...tools.map((t) => t.href), "/audits", "/100-websites", "/contact", "/privacy", "/terms", "/cookies"];
   return [
     ...fixed.map((p) => ({ url: absoluteUrl(p), lastModified: now, priority: p === "/" ? 1 : 0.7 })),
     ...serviceGroups.map((g) => ({ url: absoluteUrl(`/services/${g.slug}`), lastModified: now, priority: 0.85 })),
