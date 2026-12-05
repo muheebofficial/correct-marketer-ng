@@ -4,7 +4,7 @@ export const metaValueWindowPost: Post = {
   slug: "meta-28-day-value-optimisation-nigeria",
   title: "Meta Just Gave App Advertisers a 28-Day Window. Here's What Nigerian Apps Should Do With It",
   description: "Meta now lets app advertisers optimise for in-app purchase value over 28 days. Here is what it means for Nigerian apps and how to test it.",
-  category: "Paid Advertising",
+  category: "Paid Ads",
   tags: [
     "Meta Ads",
     "App Advertising",
