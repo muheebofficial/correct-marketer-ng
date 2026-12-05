@@ -6,6 +6,7 @@ import { chatgptListingPost } from "./content/chatgptListingPost";
 import { sleepFrameworkPost } from "./content/sleepFrameworkPost";
 import { websiteNotShowingPost } from "./content/websiteNotShowingPost";
 import { seoVsGeoBalancePost } from "./content/seoVsGeoBalancePost";
+import { metaValueWindowPost } from "./content/metaValueWindowPost";
 import { budgetArticleMeta, budgetArticleReadingMinutes } from "./content/budgetArticle";
 import { posts as defaultPosts } from "./content/posts";
 import type { Post } from "./content/types";
@@ -36,7 +37,7 @@ export const budgetArticlePost: Post = {
 export const isBudgetArticle = (slug: string) => slug === budgetArticleMeta.slug;
 
 /** Posts kept in their own content files. A same-slug post from the CMS still wins over these. */
-const standalonePosts: Post[] = [automationPost, seoAeoGeoPost, chatgptListingPost, sleepFrameworkPost, websiteNotShowingPost, seoVsGeoBalancePost];
+const standalonePosts: Post[] = [automationPost, seoAeoGeoPost, chatgptListingPost, sleepFrameworkPost, websiteNotShowingPost, seoVsGeoBalancePost, metaValueWindowPost];
 
 export async function getPosts(): Promise<Post[]> {
   const all = await getCollection<Post>("posts", defaultPosts);
