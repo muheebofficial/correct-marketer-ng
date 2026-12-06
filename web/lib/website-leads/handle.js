@@ -1,14 +1,31 @@
 /* eslint-disable */
-// lib/website-leads/handle.js -- the core of the website lead forms. One call does two things at the same time:
-// sends the welcome email AND saves the lead to monday.com. Called by the Next.js API route.
+// lib/website-leads/handle.js -- the core of the website lead forms. One call does these things at the same time:
+// sends the welcome email, saves the lead to monday.com, emails YOU a lead alert, and sends YOU a WhatsApp alert.
+// Called by the Next.js API route (/api/subscribe).
 const { saveWebLead } = require('./monday');
 const { sendWelcome, sendOwnerAlert } = require('./email');
+const { sendOwnerLeadAlert, sendWhatsAppAlert } = require('./owner-alerts');
+const { scoreLead } = require('./score');
 const { limits } = require('./config');
 
 const ENV = ['MONDAY_API_TOKEN', 'RESEND_API_KEY', 'FROM_EMAIL'];
 const hits = new Map(); // ip -> [timestamps]  (best-effort brake; resets when the server instance restarts)
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, max);
+
+// The guided flow sends { answers: { stepId: value }, labels: { stepId: "Readable answer" } }.
+// Only short, simple keys and values are accepted so nothing odd can be stored or scored.
+function parseFlow(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const answers = {}, labels = {};
+    for (const [k, v] of Object.entries(raw.answers || {})) {
+        if (/^[A-Za-z]{2,24}$/.test(k) && /^[a-z0-9_]{1,20}$/.test(String(v))) answers[k] = String(v);
+    }
+    for (const [k, v] of Object.entries(raw.labels || {})) {
+        if (/^[A-Za-z]{2,24}$/.test(k)) labels[k] = clean(v, 120);
+    }
+    return Object.keys(answers).length ? { answers, labels } : null;
+}
 
 async function handleSubscribe({ body, ip }) {
     let b = body || {};
@@ -36,12 +53,34 @@ async function handleSubscribe({ body, ip }) {
     };
 
     const bad = [];
-    if (!lead.firstName) bad.push('firstName');
-    if (!lead.lastName) bad.push('lastName');
+    if (!lead.firstName) bad.push('firstName'); // last name is optional: the guided flow asks for one "name" field
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) bad.push('email');
     const digitCount = lead.phone.replace(/\D/g, '').length;
     if (digitCount < 7 || digitCount > 15) bad.push('phone');
     if (bad.length) return { status: 400, json: { error: 'invalid', fields: bad } };
+
+    // Guided flow: score the lead and write a short brief into the fields monday.com already has.
+    const flow = parseFlow(b.flow);
+    if (flow) {
+        const L = flow.labels;
+        const result = scoreLead(flow.answers, lead);
+        lead.flowLabels = L;
+        lead.service = L.service || '';
+        lead.score = result.score;
+        lead.tier = result.tier;
+        lead.businessType = L.businessType || lead.businessType;
+        lead.challenge = L.challenge || lead.challenge;
+        lead.budget = 'Est. ' + result.bandLabel;
+        lead.message = [
+            'Lead grade: ' + result.tier.toUpperCase() + ' (' + result.score + '/100)',
+            L.service && 'Wants help with: ' + L.service,
+            L.customerValue && 'One customer is worth: ' + L.customerValue,
+            L.currentSpend && 'Marketing today: ' + L.currentSpend,
+            L.approach && 'Preferred way of working: ' + L.approach,
+            L.timeline && 'Wants to start: ' + L.timeline,
+            'Budget signal (estimate, not asked): ' + result.bandLabel,
+        ].filter(Boolean).join(' | ').slice(0, 1900);
+    }
 
     const missingEnv = ENV.filter((k) => !process.env[k]);
     if (missingEnv.length) {
@@ -49,7 +88,12 @@ async function handleSubscribe({ body, ip }) {
         return { status: 500, json: { error: 'not_configured' } };
     }
 
-    const [crm, mail] = await Promise.allSettled([saveWebLead(lead), sendWelcome(lead)]);
+    const [crm, mail, ownerMail, ownerWa] = await Promise.allSettled([
+        saveWebLead(lead), sendWelcome(lead), sendOwnerLeadAlert(lead), sendWhatsAppAlert(lead),
+    ]);
+
+    if (ownerMail.status === 'rejected') console.error('owner email alert failed:', ownerMail.reason && ownerMail.reason.message);
+    if (ownerWa.status === 'rejected') console.error('owner WhatsApp alert failed:', ownerWa.reason && ownerWa.reason.message);
 
     if (crm.status === 'rejected') {
         console.error('monday.com failed:', crm.reason && crm.reason.message);
@@ -59,7 +103,7 @@ async function handleSubscribe({ body, ip }) {
         console.error('email failed:', mail.reason && mail.reason.message);
         return { status: 502, json: { error: 'email_failed', saved: crm.status === 'fulfilled' } };
     }
-    return { status: 200, json: { ok: true, emailed: true, saved: crm.status === 'fulfilled' } };
+    return { status: 200, json: { ok: true, emailed: true, saved: crm.status === 'fulfilled', tier: lead.tier || null } };
 }
 
 module.exports = { handleSubscribe };

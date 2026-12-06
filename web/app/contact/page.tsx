@@ -1,4 +1,4 @@
-import { LeadForm } from "@/components/forms/LeadForm";
+import { LeadFlow } from "@/components/forms/LeadFlow";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/ui/Section";
@@ -33,7 +33,7 @@ export default function ContactPage() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
             <h2 className="mb-6 font-display text-4xl font-extrabold text-forest">Let's Talk Growth</h2>
-            <LeadForm intent="contact" submitLabel="Start My Growth Conversation" />
+            <LeadFlow intent="contact" submitLabel="Send my answers" />
           </div>
           <aside aria-label="Other ways to reach us" className="space-y-8">
             <div>

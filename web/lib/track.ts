@@ -10,7 +10,11 @@ export type TrackEvent =
   | "phone_click"
   | "scroll_depth"
   | "tool_complete"
-  | "tool_whatsapp_send";
+  | "tool_whatsapp_send"
+  | "lead_flow_start"
+  | "lead_flow_step"
+  | "lead_flow_complete"
+  | "booking_click";
 
 declare global {
   interface Window {

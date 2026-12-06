@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeadForm } from "@/components/forms/LeadForm";
+import { LeadFlow } from "@/components/forms/LeadFlow";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FAQ } from "@/components/sections/FAQ";
 import { FooterCTA } from "@/components/sections/FooterCTA";
@@ -246,7 +246,7 @@ export async function FlagshipServicePage({ slug }: { slug: string }) {
               Prefer WhatsApp? Message us directly
             </a>
           </div>
-          <LeadForm intent={s.intent} submitLabel={s.cta} successWaMessage={s.waMessage} />
+          <LeadFlow intent={s.intent} submitLabel="Send my answers" successWaMessage={s.waMessage} />
         </div>
       </Section>
 
