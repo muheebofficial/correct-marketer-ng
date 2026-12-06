@@ -6,9 +6,11 @@ const { saveWebLead } = require('./monday');
 const { sendWelcome, sendOwnerAlert } = require('./email');
 const { sendOwnerLeadAlert, sendWhatsAppAlert } = require('./owner-alerts');
 const { scoreLead } = require('./score');
+const { saveLead } = require('../leads/save');
+const { streamForPage, destinationFor } = require('../leads/streams');
 const { limits } = require('./config');
 
-const ENV = ['MONDAY_API_TOKEN', 'RESEND_API_KEY', 'FROM_EMAIL'];
+const ENV = ['RESEND_API_KEY', 'FROM_EMAIL']; // the monday.com token is only required while a stream still saves to monday.com
 const hits = new Map(); // ip -> [timestamps]  (best-effort brake; resets when the server instance restarts)
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, max);
@@ -82,21 +84,25 @@ async function handleSubscribe({ body, ip }) {
         ].filter(Boolean).join(' | ').slice(0, 1900);
     }
 
-    const missingEnv = ENV.filter((k) => !process.env[k]);
+    // Each form belongs to one stream (service pages, contact page, audits). The stream decides where the lead is saved.
+    const stream = streamForPage(lead.page, lead.source);
+    lead.stream = stream;
+    const needs = destinationFor(stream) === 'clickup' ? ENV : [...ENV, 'MONDAY_API_TOKEN'];
+    const missingEnv = needs.filter((k) => !process.env[k]);
     if (missingEnv.length) {
         console.error('Missing environment variables:', missingEnv.join(', '));
         return { status: 500, json: { error: 'not_configured' } };
     }
 
     const [crm, mail, ownerMail, ownerWa] = await Promise.allSettled([
-        saveWebLead(lead), sendWelcome(lead), sendOwnerLeadAlert(lead), sendWhatsAppAlert(lead),
+        saveLead(stream, lead, () => saveWebLead(lead)), sendWelcome(lead), sendOwnerLeadAlert(lead), sendWhatsAppAlert(lead),
     ]);
 
     if (ownerMail.status === 'rejected') console.error('owner email alert failed:', ownerMail.reason && ownerMail.reason.message);
     if (ownerWa.status === 'rejected') console.error('owner WhatsApp alert failed:', ownerWa.reason && ownerWa.reason.message);
 
     if (crm.status === 'rejected') {
-        console.error('monday.com failed:', crm.reason && crm.reason.message);
+        console.error('lead save failed:', crm.reason && crm.reason.message);
         await sendOwnerAlert(lead, crm.reason && crm.reason.message).catch((e) => console.error('owner alert failed:', e.message));
     }
     if (mail.status === 'rejected') {
