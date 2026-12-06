@@ -110,7 +110,7 @@ export async function GET() {
   const now = Date.now();
   if (cached && now - cached.at < 60_000) return NextResponse.json({ ok: true, confirmed: cached.confirmed });
   try {
-    const confirmed = await countByStatus(listId, process.env.CLICKUP_CONFIRMED_STATUS || "Confirmed");
+    const confirmed = await countByStatus(listId, process.env.CLICKUP_CONFIRMED_STATUS || "confirmed");
     cached = { at: now, confirmed };
     return NextResponse.json({ ok: true, confirmed });
   } catch (error) {

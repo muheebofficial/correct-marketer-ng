@@ -25,3 +25,11 @@ The 100 websites counter on the page counts tasks in the status named by `CLICKU
 ## Tests
 
 `npm run test:leads` from `web/`. No network needed.
+
+## What exists in ClickUp now
+
+Folder "Leads CRM" (Space "Space"). Lists and ids: Service Page Enquiries 1200410000086557, Contact Page Enquiries
+1200410000086558, Free Audit Requests 1200410000086559, Free Guide Leads 1200410000086560, 100 Websites Campaign
+1200410000086561. Each list has its own pipeline statuses. ClickUp stores status names in lowercase.
+Folder-level custom fields (shared by all five lists): Phone, Email, Business, Business type, Service, Lead score,
+Lead grade (hot, warm, nurture), Budget signal (estimate), Page, Plan, Location. Ready-to-paste settings: `docs/clickup.env.example`.
