@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCollection } from "@/lib/api";
 import { serviceGroups } from "@/lib/services-taxonomy";
-import { site, waLink } from "@/lib/site";
+import { preferredSourceUrl, site, waLink } from "@/lib/site";
 
 const company = [
   { label: "About", href: "/about" },
@@ -52,6 +52,14 @@ export async function Footer() {
               </p>
             </div>
             <p className="mt-3 font-display text-3xl font-extrabold text-gold">{site.tagline}</p>
+            <a
+              href={preferredSourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-ivory underline decoration-gold underline-offset-4 hover:text-gold"
+            >
+              Add us as a preferred source on Google <span aria-hidden="true">→</span>
+            </a>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
