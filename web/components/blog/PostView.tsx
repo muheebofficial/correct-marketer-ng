@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { InlineText } from "@/components/blog/InlineText";
+import { PreferredSource } from "@/components/blog/PreferredSource";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FooterCTA } from "@/components/sections/FooterCTA";
@@ -199,6 +200,8 @@ export async function PostView({ slug }: { slug: string }) {
               </section>
 
               <p className="mt-10 text-sm italic text-mute">Source: <a href="https://venturebeat.com/technology/anthropics-answer-to-muse-is-here-claude-duet-a-mobile-and-desktop-ai-agent-that-takes-actions-proactively" target="_blank" rel="noopener noreferrer">VentureBeat, "Anthropic's answer to Muse is here: Claude Duet"</a>, October 21, 2026.</p>
+
+              <PreferredSource />
             </div>
           </div>
         </article>
@@ -353,6 +356,8 @@ export async function PostView({ slug }: { slug: string }) {
             {post.cta && (
               <p className="mt-8 text-base font-semibold text-forest"><strong><InlineText text={post.cta} /></strong></p>
             )}
+
+            <PreferredSource />
 
             <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-base">
               {share.map((s) => (

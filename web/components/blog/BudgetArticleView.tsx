@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BlogCTA } from "@/components/blog/BlogCTA";
+import { PreferredSource } from "@/components/blog/PreferredSource";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { budgetArticle, budgetArticleMeta, budgetArticleReadingMinutes } from "@/lib/content/budgetArticle";
 import { articleSchema } from "@/lib/schema";
@@ -152,6 +153,7 @@ export function BudgetArticleView() {
         <div className="blog-content">
           <p className="blog-intro">{renderInline(introText)}</p>
           <div className="blog-prose">{sections.slice(1).map(renderSection)}</div>
+          <PreferredSource />
           <div className="sr-only" aria-label="Article canonical URL">{canonical}</div>
         </div>
       </div>
