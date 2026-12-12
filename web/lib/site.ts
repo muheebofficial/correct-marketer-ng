@@ -20,6 +20,9 @@ export function waLink(message: string = "Hi Correct Marketer NG, I want to disc
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+/** Google "preferred sources" deeplink. Domain-level only; Google does not support /blog subdirectories. */
+export const preferredSourceUrl = "https://www.google.com/preferences/source?q=correctmarketer.com.ng";
+
 export function absoluteUrl(path: string = "/"): string {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 }
