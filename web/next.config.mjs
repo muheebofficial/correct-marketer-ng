@@ -21,6 +21,8 @@ const nextConfig = {
       beforeFiles: [
         { source: "/free-guide", destination: "/free-guide/index.html" },
         { source: "/100-websites", destination: "/100-websites/index.html" },
+        { source: "/web-developer-role-salary", destination: "/web-developer-role-salary.html" },
+        { source: "/web-developer-role-per-project", destination: "/web-developer-role-per-project.html" },
       ],
       afterFiles: [],
       fallback: [],
