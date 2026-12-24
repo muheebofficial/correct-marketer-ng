@@ -77,27 +77,37 @@ footer{background:var(--ob);color:#A9A9B0;font-size:14px;padding:32px 0}footer b
 <div class="ch"><div class="c">New brief: a landing page with a lead form. Can you take it?</div><div class="a">Yes. I'll store leads in Supabase with row level security on.</div><div class="c">Great. How do I review it?</div><div class="a">I've opened a pull request. The Vercel preview link is in it.</div></div></div></section>
 <section><div class="w"><div class="k">Nice to have</div><h2>Bonus points</h2><ul class="ls"><li>Astro</li><li>Python and FastAPI</li><li>Paystack or Flutterwave integration</li><li>WhatsApp Business API</li><li>n8n or similar automation tools</li><li>AI agents and LLM API integration</li><li>Docker and CI/CD</li><li>Figma to code</li></ul></div></section>
 <section class="t0"><div class="w"><div class="k">The terms</div><h2>Pay and expectations</h2><div class="gr"><div class="cd"><div class="n">1</div><h3>Monday to Friday</h3><p>Flexible hours, with 2 overlapping hours, 12pm to 2pm Lagos time (WAT), for calls and reviews. Nigerian public holidays off.</p></div><div class="cd"><div class="n">2</div><h3>3-month probation</h3><p>Clear goals from week one, with a review at the end. Either side can end the role with 2 weeks' notice.</p></div><div class="cd"><div class="n">3</div><h3>Monthly pay</h3><p>&#8358;110,000 paid in naira at the end of each month.</p></div></div></div></section>
-<section id="apply" class="t0"><div class="w"><div class="fm"><div class="k">Apply</div><h2>Show us what you've built</h2><p class="lead">Fill this in, then send it to us by WhatsApp or email.</p>
-<form id="f"><label>Full name<input name="name" required autocomplete="name"></label><label>Email address<input name="email" type="email" required autocomplete="email"></label>
+<section id="apply" class="t0"><div class="w"><div class="fm"><div class="k">Apply</div><h2>Show us what you've built</h2><p class="lead">Fill this in and submit. We'll email you a confirmation.</p>
+<form id="f"><label>Full name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email address<input name="email" type="email" required autocomplete="email"></label>
 <label>WhatsApp number<input name="phone" type="tel" required autocomplete="tel" placeholder="+ country code and number"></label><label>City and country<input name="location" required></label>
 <label class="f">Years building for the web<select name="experience" required><option value="">Select</option><option>Under 1 year</option><option>1 to 2 years</option><option>3 to 4 years</option><option>5 years or more</option></select></label>
 <label>GitHub profile<input name="github" type="url" required placeholder="https://github.com/you"></label><label>Live project links<input name="live" required placeholder="At least 2 links"></label>
 <label class="f">Describe one thing you built and are proud of <i>(your stack and your part in it)</i><textarea name="about" required maxlength="500"></textarea></label>
 <label class="f ck"><input type="checkbox" required><span>I agree that Correct Marketer NG may use these details to assess my application.</span></label>
-<div class="f"><button class="btn" type="submit">Prepare my application &rarr;</button></div></form>
-<div class="ok" id="ok" hidden role="status"><p>One more step: choose how to send it, then press send in the app that opens.</p><a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn" id="em">Send by email</a></div></div></div></section>
+<div class="f"><button class="btn" type="submit" id="sbm">Submit application &rarr;</button></div></form>
+<div class="ok" id="done" hidden role="status"><h3 style="margin-bottom:8px">&#10003; Application received.</h3><p id="donemsg"></p></div>
+<div class="ok" id="ok" hidden role="status"><p>We couldn't submit your application just now. Please send it by WhatsApp or email instead, then press send in the app that opens.</p><a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn" id="em">Send by email</a></div></div></div></section>
 <section class="t0"><div class="w"><h2 style="font-size:30px">Quick answers</h2><details><summary>Prefer to be paid per project?</summary><p><a href="/web-developer-role-per-project" style="color:var(--ac);font-weight:700">See the per-project role &rarr;</a></p></details><details><summary>Is this a WordPress role?</summary><p>No. We build with TypeScript and Node.js. WordPress experience alone will not qualify.</p></details><details><summary>Where will I work from?</summary><p>Anywhere. The role is fully remote.</p></details><details><summary>Is this full-time?</summary><p>It is a monthly salaried role, Monday to Friday, with flexible hours.</p></details><details><summary>Who owns the code?</summary><p>Work done for Correct Marketer NG and its clients belongs to them once paid, and stays in our GitHub repositories.</p></details><details><summary>What happens after I apply?</summary><p>Shortlisted applicants get a short practical task, then a video call.</p></details></div></section>
 <footer><div class="w"><b>Correct Marketer NG</b> &middot; correctmarketer.com.ng &middot; Strategy. Automation. Growth. Done Right.<br>We use your details only to assess your application.</div></footer>
 <div class="sb" id="sb"><a class="btn" href="#apply">Apply now</a></div>
 <script>
 const f=document.getElementById('f');
-f.addEventListener('submit',e=>{e.preventDefault();
+f.addEventListener('submit',async e=>{e.preventDefault();
 const d=new FormData(f),L={name:'Name',email:'Email',phone:'WhatsApp',location:'Location',experience:'Experience',github:'GitHub',live:'Live projects',about:'Proudest build'};
 const subject='Application: Web Developer (Remote) - '+d.get('name');
 const body=subject+'\n\n'+Object.keys(L).map(k=>L[k]+': '+d.get(k)).join('\n');
 document.getElementById('wa').href='https://wa.me/2349110172901?text='+encodeURIComponent(body);
-document.getElementById('em').href='mailto:muheeb@correctmarketer.com.ng?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-const ok=document.getElementById('ok');ok.hidden=false;ok.scrollIntoView({block:'center'});});
+document.getElementById('em').href='mailto:hr@correctmarketer.com.ng?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+const ok=document.getElementById('ok'),b=document.getElementById('sbm'),label=b.innerHTML;
+ok.hidden=true;b.disabled=true;b.textContent='Submitting...';
+try{
+const r=await fetch('/api/job-application',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(d),role:'salary'})});
+if(!r.ok)throw new Error(r.status);
+const res=await r.json(),done=document.getElementById('done');
+document.getElementById('donemsg').textContent=res.confirmed?'We have emailed a confirmation to '+d.get('email')+'. Our HR department will reach out to you soon. Check your spam folder if you do not see it.':'Our HR department will reach out to you soon.';
+f.hidden=true;done.hidden=false;done.scrollIntoView({block:'center'});
+}catch(err){ok.hidden=false;ok.scrollIntoView({block:'center'});b.disabled=false;b.innerHTML=label;}
+});
 f.addEventListener('input',()=>document.getElementById('ok').hidden=true);
 const sb=document.getElementById('sb');new IntersectionObserver(a=>sb.classList.toggle('s',!a[0].isIntersecting),{threshold:.1}).observe(document.getElementById('apply'));
 </script></body></html>
