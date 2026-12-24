@@ -29,6 +29,49 @@ function originAllowed(req: NextRequest): boolean {
   }
 }
 
+// ClickUp: Hiring space > Web Developer Applicants. These IDs are not secrets; the token is CLICKUP_API_TOKEN.
+const LIST_ID = process.env.CLICKUP_LIST_APPLICANTS || "1200410000103077";
+const FIELD = {
+  email: "82396941-137b-4553-9f7f-44c21044af9e",
+  phone: "37cffe59-e355-40e5-81b0-f1dcefe9f050",
+  location: "b05e48bc-73d2-4f14-8ded-cbf24750f4da",
+  experience: "c4dc3976-47f5-40be-95d8-c72768aa56aa",
+  payOption: "3b47e9de-add1-49a2-9731-28dc063a4dca",
+  github: "87139d54-39ef-4982-a6f7-04facb9e450e",
+  live: "0ca7b62b-be2f-4361-a95a-a7dfc0d94bf4",
+  about: "b118f765-ecda-439e-bcdc-b8fe8a1679dc",
+};
+const EXPERIENCE: Record<string, string> = {
+  "Under 1 year": "19814898-eb61-446c-b348-87e4533be9a0",
+  "1 to 2 years": "9c02a4e2-bc3a-42da-94d4-f9aafc72cf81",
+  "3 to 4 years": "d32a1eb7-81fa-45ab-86e7-6886ee052d29",
+  "5 years or more": "6a6341b1-8d54-4484-834b-83f5183f7a53",
+};
+const PAY_OPTION: Record<string, string> = {
+  salary: "91a417bc-0144-4797-9d20-14cf8f39df53",
+  "per-project": "bff913d1-4f7e-4266-b029-cc0e6f1947fd",
+};
+
+async function createTask(name: string, details: string, fields: { id: string; value: string }[]): Promise<void> {
+  const token = process.env.CLICKUP_API_TOKEN;
+  if (!token) throw new Error("CLICKUP_API_TOKEN is not set");
+  const post = (body: Record<string, unknown>) =>
+    fetch(`https://api.clickup.com/api/v2/list/${LIST_ID}/task`, {
+      method: "POST",
+      headers: { Authorization: token, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    });
+  const base = { name, markdown_description: details, status: "applied" };
+  let response = await post({ ...base, custom_fields: fields });
+  if (response.status === 400) {
+    // A rejected field value must not lose the applicant: every answer is also in the description.
+    console.error("ClickUp rejected a field:", await response.text());
+    response = await post(base);
+  }
+  if (!response.ok) throw new Error(`ClickUp ${response.status}: ${await response.text()}`);
+}
+
 async function send(payload: Record<string, unknown>): Promise<void> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -71,24 +114,39 @@ export async function POST(req: NextRequest) {
   if (!role || Object.values(a).some((v) => !v) || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(a.email)) {
     return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
   }
-  if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: "Email is not configured" }, { status: 503 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (limited(ip)) return NextResponse.json({ error: "Too many submissions" }, { status: 429 });
 
-  try {
-    await send({
+  const details = [
+    `Role: ${role}`, `Name: ${a.name}`, `Email: ${a.email}`, `WhatsApp: ${a.phone}`,
+    `Location: ${a.location}`, `Experience: ${a.experience}`, `GitHub: ${a.github}`,
+    `Live projects: ${a.live}`, `Proudest build: ${a.about}`,
+  ].join("\n\n");
+  const fields = [
+    { id: FIELD.email, value: a.email },
+    { id: FIELD.phone, value: a.phone },
+    { id: FIELD.location, value: a.location },
+    { id: FIELD.payOption, value: PAY_OPTION[field("role", 20)] },
+    { id: FIELD.github, value: a.github },
+    { id: FIELD.live, value: a.live },
+    { id: FIELD.about, value: a.about },
+    ...(EXPERIENCE[a.experience] ? [{ id: FIELD.experience, value: EXPERIENCE[a.experience] }] : []),
+  ];
+
+  // The application counts as received if it reaches ClickUp or the HR inbox.
+  const [crm, hr] = await Promise.allSettled([
+    createTask(`${a.name} - ${role}`, details, fields),
+    send({
       from: FROM,
       to: [HR_EMAIL],
       reply_to: a.email,
       subject: `Application: ${role} - ${a.name}`,
-      text: [
-        `Role: ${role}`, `Name: ${a.name}`, `Email: ${a.email}`, `WhatsApp: ${a.phone}`,
-        `Location: ${a.location}`, `Experience: ${a.experience}`, `GitHub: ${a.github}`,
-        `Live projects: ${a.live}`, `Proudest build: ${a.about}`,
-      ].join("\n"),
-    });
-  } catch (error) {
-    console.error("Job application not delivered:", error);
+      text: details,
+    }),
+  ]);
+  if (crm.status === "rejected") console.error("Job application not saved to ClickUp:", crm.reason);
+  if (hr.status === "rejected") console.error("Job application not emailed to HR:", hr.reason);
+  if (crm.status === "rejected" && hr.status === "rejected") {
     return NextResponse.json({ error: "Not delivered" }, { status: 502 });
   }
 
