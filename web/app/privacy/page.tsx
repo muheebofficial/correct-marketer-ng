@@ -9,11 +9,12 @@ export default function Page() {
     <LegalPage
       title="Privacy Policy"
       path="/privacy"
-      updated="September 2026"
+      updated="December 2026"
       sections={[
         { h: "Who we are", p: [`Correct Marketer NG is a digital marketing agency based in Lagos, Nigeria. You can reach us at ${site.email}.`] },
         { h: "What we collect", p: [
           "Details you give us in our forms: name, email, phone or WhatsApp number, business name, website, business type, your marketing challenge, budget range, preferred contact method and any message you write.",
+          "If you request a free audit: your answers about your business, customers, marketing spend and sales process, your business location, and the website and public profiles you list.",
           "Marketing source details saved for your visit and sent with a form you submit: UTM parameters, the page you landed on and the referring website.",
           "If you accept cookies: analytics data about how you use the site, collected by tools such as Google Analytics, Meta Pixel and LinkedIn Insight Tag.",
         ] },

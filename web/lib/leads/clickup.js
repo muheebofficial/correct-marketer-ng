@@ -51,6 +51,15 @@ async function createTask(listId, rich, minimal) {
         const t = await call('POST', path, rich);
         return { id: t.id, url: t.url, degraded: false };
     } catch (e) {
+        // A full custom-field allowance (ClickUp Free plan) or a rejected value: keep tags, priority and status.
+        if (e instanceof ClickUpError && rich.custom_fields && e.status >= 400 && e.status < 500 && /custom field|usages? exceeded|FIELD_/i.test(e.message + ' ' + JSON.stringify(e.body || {}))) {
+            console.warn('clickup: saving without custom fields after:', e.message);
+            const { custom_fields, ...noFields } = rich;
+            try {
+                const t = await call('POST', path, noFields);
+                return { id: t.id, url: t.url, degraded: true, reason: e.message };
+            } catch (again) { if (!minimal) throw again; e = again; }
+        }
         const retryable = e instanceof ClickUpError && e.status === 400 || e instanceof ClickUpError && e.status === 404 && /status|field|tag/i.test(e.message);
         if (!retryable || !minimal) throw e;
         console.warn('clickup: saving reduced task after:', e.message);

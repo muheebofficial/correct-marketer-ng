@@ -6,6 +6,7 @@ const { saveWebLead } = require('./monday');
 const { sendWelcome, sendOwnerAlert } = require('./email');
 const { sendOwnerLeadAlert, sendWhatsAppAlert } = require('./owner-alerts');
 const { scoreLead } = require('./score');
+const { parseAudit, applyAudit } = require('./audit');
 const { saveLead } = require('../leads/save');
 const { streamForPage, destinationFor } = require('../leads/streams');
 const { limits } = require('./config');
@@ -59,10 +60,18 @@ async function handleSubscribe({ body, ip }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) bad.push('email');
     const digitCount = lead.phone.replace(/\D/g, '').length;
     if (digitCount < 7 || digitCount > 15) bad.push('phone');
+    // Audit questionnaire: the required answers and an explicit tick on the consent box.
+    const audit = b.audit && typeof b.audit === 'object' ? parseAudit(b.audit) : null;
+    if (audit) {
+        bad.push(...audit.missing);
+        if (!lead.business) bad.push('business');
+        if (!lead.consent) bad.push('consent');
+    }
     if (bad.length) return { status: 400, json: { error: 'invalid', fields: bad } };
+    if (audit) applyAudit(lead, audit);
 
     // Guided flow: score the lead and write a short brief into the fields monday.com already has.
-    const flow = parseFlow(b.flow);
+    const flow = audit ? null : parseFlow(b.flow);
     if (flow) {
         const L = flow.labels;
         const result = scoreLead(flow.answers, lead);
@@ -95,7 +104,8 @@ async function handleSubscribe({ body, ip }) {
     }
 
     const [crm, mail, ownerMail, ownerWa] = await Promise.allSettled([
-        saveLead(stream, lead, () => saveWebLead(lead)), sendWelcome(lead), sendOwnerLeadAlert(lead), sendWhatsAppAlert(lead),
+        // monday.com has no column per question, so its copy carries the answers in the message column.
+        saveLead(stream, lead, () => saveWebLead(audit ? { ...lead, message: lead.extra.map((r) => r[0] + ': ' + r[1]).join(' | ').slice(0, 1900) } : lead)), sendWelcome(lead), sendOwnerLeadAlert(lead), sendWhatsAppAlert(lead),
     ]);
 
     if (ownerMail.status === 'rejected') console.error('owner email alert failed:', ownerMail.reason && ownerMail.reason.message);

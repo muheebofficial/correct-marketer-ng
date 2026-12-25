@@ -29,6 +29,7 @@ function leadRows(lead) {
         ['Preferred approach', lead.flowLabels && lead.flowLabels.approach],
         ['Wants to start', lead.flowLabels && lead.flowLabels.timeline],
         ['Budget signal (estimate)', lead.budget],
+        ...(lead.extra || []),
         ['Page', lead.page],
         ['Source', lead.source],
     ].filter((r) => r[1]);

@@ -167,4 +167,27 @@ await t('end to end: ClickUp down still emails the visitor and alerts you', asyn
   delete process.env.LEAD_DEST_SERVICE;
 });
 
+await t('audit: every answer and every custom field reaches the audit list; consent is required', async () => {
+  const qs = require('../lib/leadflow/audit-questions.json').steps.flatMap((s) => s.questions);
+  const answers = Object.fromEntries(qs.map((q) => [q.id, q.type === 'choice' ? q.options[0].value : 'answer ' + q.id]));
+  const body = { intent: 'growth-audit', source: 'growth-audit', page: '/audits', firstName: 'Ada', email: 'ada@adabakes.ng', phone: '08030000000', business: 'Ada Bakes', audit: { answers } };
+  process.env.CLICKUP_LIST_AUDIT = '333'; process.env.LEAD_DEST_AUDIT = 'clickup';
+  const no = await handleSubscribe({ body: { ...body, consent: false }, ip: 'a1' });
+  assert.deepEqual(no.json.fields, ['consent']);
+  assert.equal(calls.length, 0);
+  const yes = await handleSubscribe({ body: { ...body, consent: true }, ip: 'a2' });
+  assert.equal(yes.json.saved, true);
+  const task = calls.find((c) => c.url.includes('/list/333/task')).body;
+  for (const q of qs) assert.ok(task.markdown_content.includes(q.type === 'choice' ? q.options[0].label : 'answer ' + q.id), q.id);
+  assert.equal(task.custom_fields.length, 11);
+  delete process.env.CLICKUP_LIST_AUDIT; delete process.env.LEAD_DEST_AUDIT;
+});
+
+await t('a used-up custom field allowance keeps the lead, tags and priority', async () => {
+  process.env.CLICKUP_FIELDS_CONTACT = '{"email":"f-email"}';
+  handler = (r) => r.body.custom_fields ? json({ err: 'Custom field usages exceeded for your plan' }, 403) : json({ id: 'T', url: 'u' });
+  const r = await saveLead('contact', { firstName: 'A', email: 'a@b.ng', tier: 'hot', submittedAt: '2026-12-06T10:00:00Z' }, null);
+  assert.deepEqual(r.saved, ['clickup']);
+});
+
 console.log(process.exitCode ? '\nSOME TESTS FAILED' : `\nAll ${n} checks passed`);

@@ -1,0 +1,439 @@
+{
+  "consent": "I agree that Correct Marketer NG may store my answers, review the website and public profiles I listed, and contact me about this audit by WhatsApp, phone or email.",
+  "services": {
+    "growth-audit": "Marketing Growth Audit",
+    "website-conversion-audit": "Website Conversion Audit",
+    "seo-visibility-audit": "SEO Visibility Audit",
+    "ai-automation-assessment": "AI Automation Opportunity Assessment"
+  },
+  "steps": [
+    {
+      "id": "business",
+      "title": "First, your business",
+      "sub": "So the audit is about you, not a template.",
+      "questions": [
+        {
+          "id": "sell",
+          "label": "What do you sell, and which product or service makes you the most profit?",
+          "short": "What they sell / most profitable",
+          "type": "area",
+          "required": true,
+          "placeholder": "e.g. Home-made cakes. Wedding cakes make the most."
+        },
+        {
+          "id": "customer",
+          "label": "Who is your ideal customer, and where are they?",
+          "short": "Ideal customer",
+          "type": "area",
+          "required": true,
+          "placeholder": "e.g. Couples and event planners in Lekki and Ikeja"
+        },
+        {
+          "id": "location",
+          "label": "Where is your business based?",
+          "short": "Business location",
+          "type": "text",
+          "required": true,
+          "placeholder": "City and state, e.g. Ikeja, Lagos"
+        },
+        {
+          "id": "businessType",
+          "label": "What kind of business is it?",
+          "short": "Business type",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "food",
+              "label": "Restaurant or food"
+            },
+            {
+              "value": "retail",
+              "label": "E-commerce or retail"
+            },
+            {
+              "value": "services",
+              "label": "Professional services"
+            },
+            {
+              "value": "realestate",
+              "label": "Real estate"
+            },
+            {
+              "value": "education",
+              "label": "Education or training"
+            },
+            {
+              "value": "tech",
+              "label": "Tech or startup"
+            },
+            {
+              "value": "personal",
+              "label": "Personal brand or coach"
+            },
+            {
+              "value": "other",
+              "label": "Something else"
+            }
+          ]
+        },
+        {
+          "id": "goal",
+          "label": "What result do you want in the next 3 to 6 months?",
+          "short": "Goal (3 to 6 months)",
+          "type": "area",
+          "required": true,
+          "placeholder": "e.g. 30 new orders a month"
+        }
+      ]
+    },
+    {
+      "id": "attract",
+      "title": "How customers find you",
+      "sub": "Rough answers are fine. A guess beats a blank.",
+      "questions": [
+        {
+          "id": "sources",
+          "label": "Where do your customers come from now?",
+          "short": "Customers come from",
+          "type": "area",
+          "required": true,
+          "placeholder": "e.g. Referrals, Instagram, walk-ins"
+        },
+        {
+          "id": "tried",
+          "label": "What have you tried (ads, SEO, social media, influencers), and what happened?",
+          "short": "Tried so far",
+          "type": "area",
+          "required": false,
+          "placeholder": "e.g. Boosted posts for a month. Likes, few orders."
+        },
+        {
+          "id": "spend",
+          "label": "What do you spend on marketing each month?",
+          "short": "Monthly marketing spend",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": "Nothing yet"
+            },
+            {
+              "value": "under50",
+              "label": "Under ₦50,000"
+            },
+            {
+              "value": "to150",
+              "label": "₦50,000 to ₦150,000"
+            },
+            {
+              "value": "to500",
+              "label": "₦150,000 to ₦500,000"
+            },
+            {
+              "value": "over500",
+              "label": "Above ₦500,000"
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "label": "And what does that money bring back?",
+          "short": "Return on spend",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g. About 10 sales, or not sure"
+        },
+        {
+          "id": "website",
+          "label": "Your website",
+          "short": "Website",
+          "type": "text",
+          "required": false,
+          "placeholder": "yourbusiness.com, or none yet"
+        },
+        {
+          "id": "socials",
+          "label": "Your social media handles",
+          "short": "Social handles",
+          "type": "text",
+          "required": false,
+          "placeholder": "@yourbusiness on Instagram, TikTok…"
+        },
+        {
+          "id": "gbp",
+          "label": "Your Google Business Profile",
+          "short": "Google Business Profile",
+          "type": "text",
+          "required": false,
+          "placeholder": "Name on Google Maps, a link, or none"
+        }
+      ]
+    },
+    {
+      "id": "convert",
+      "title": "From enquiry to sale",
+      "sub": "This is where money usually leaks.",
+      "questions": [
+        {
+          "id": "enquiries",
+          "label": "How many enquiries do you get in a typical week?",
+          "short": "Enquiries per week",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "few",
+              "label": "0 to 5"
+            },
+            {
+              "value": "some",
+              "label": "6 to 20"
+            },
+            {
+              "value": "many",
+              "label": "21 to 50"
+            },
+            {
+              "value": "lots",
+              "label": "More than 50"
+            },
+            {
+              "value": "unsure",
+              "label": "I don't know"
+            }
+          ]
+        },
+        {
+          "id": "buyers",
+          "label": "How many of them buy?",
+          "short": "How many buy",
+          "type": "text",
+          "required": false,
+          "placeholder": "e.g. 3 out of 10"
+        },
+        {
+          "id": "replies",
+          "label": "Who replies to enquiries, and how fast?",
+          "short": "Who replies, how fast",
+          "type": "text",
+          "required": true,
+          "placeholder": "e.g. Me, within a few hours"
+        },
+        {
+          "id": "quiet",
+          "label": "What happens when someone asks for the price and goes quiet?",
+          "short": "When a lead goes quiet",
+          "type": "area",
+          "required": false,
+          "placeholder": "e.g. Nothing, or we message once more"
+        },
+        {
+          "id": "objections",
+          "label": "What objections do you hear most?",
+          "short": "Common objections",
+          "type": "area",
+          "required": false,
+          "placeholder": "e.g. Too expensive, delivery is far"
+        }
+      ]
+    },
+    {
+      "id": "retain",
+      "title": "Repeat sales and tracking",
+      "sub": "Almost there.",
+      "questions": [
+        {
+          "id": "saleValue",
+          "label": "What is an average sale worth?",
+          "short": "Average sale",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "v1",
+              "label": "Under ₦20,000"
+            },
+            {
+              "value": "v2",
+              "label": "₦20,000 to ₦100,000"
+            },
+            {
+              "value": "v3",
+              "label": "₦100,000 to ₦500,000"
+            },
+            {
+              "value": "v4",
+              "label": "Above ₦500,000"
+            },
+            {
+              "value": "vu",
+              "label": "I'm not sure"
+            }
+          ]
+        },
+        {
+          "id": "repeat",
+          "label": "How often do customers buy again?",
+          "short": "Repeat purchases",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "value": "often",
+              "label": "Often"
+            },
+            {
+              "value": "sometimes",
+              "label": "Sometimes"
+            },
+            {
+              "value": "rarely",
+              "label": "Rarely"
+            },
+            {
+              "value": "once",
+              "label": "It's a one-time purchase"
+            },
+            {
+              "value": "unsure",
+              "label": "I don't know"
+            }
+          ]
+        },
+        {
+          "id": "crm",
+          "label": "Do you keep a customer list or CRM?",
+          "short": "Customer list / CRM",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "value": "crm",
+              "label": "Yes, a CRM"
+            },
+            {
+              "value": "list",
+              "label": "A list or spreadsheet"
+            },
+            {
+              "value": "chats",
+              "label": "Only my phone or chats"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "attribution",
+          "label": "Can you tell which channel each sale came from?",
+          "short": "Knows sales by channel",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "some",
+              "label": "Sometimes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "tracking",
+          "label": "Do you have Google Analytics or Meta Pixel set up?",
+          "short": "Analytics / Meta Pixel",
+          "type": "choice",
+          "required": false,
+          "options": [
+            {
+              "value": "both",
+              "label": "Both"
+            },
+            {
+              "value": "one",
+              "label": "One of them"
+            },
+            {
+              "value": "none",
+              "label": "Neither"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "title": "What matters most",
+      "sub": "Last questions before your contact details.",
+      "questions": [
+        {
+          "id": "fixOne",
+          "label": "If you could fix only one thing now, what would it be?",
+          "short": "Fix first",
+          "type": "area",
+          "required": true
+        },
+        {
+          "id": "decider",
+          "label": "Who decides on marketing spend?",
+          "short": "Decides on spend",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "me",
+              "label": "I do"
+            },
+            {
+              "value": "team",
+              "label": "Me with a partner or team"
+            },
+            {
+              "value": "other",
+              "label": "Someone else"
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "label": "When do you want to start?",
+          "short": "Wants to start",
+          "type": "choice",
+          "required": true,
+          "options": [
+            {
+              "value": "now",
+              "label": "As soon as possible"
+            },
+            {
+              "value": "month",
+              "label": "Within a month"
+            },
+            {
+              "value": "quarter",
+              "label": "In a few months"
+            },
+            {
+              "value": "explore",
+              "label": "Just exploring"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
