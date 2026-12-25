@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeadForm } from "@/components/forms/LeadForm";
+import { LeadFlow } from "@/components/forms/LeadFlow";
 import { FAQ } from "@/components/sections/FAQ";
 import { FooterCTA } from "@/components/sections/FooterCTA";
 import { PageHero } from "@/components/sections/PageHero";
@@ -144,7 +144,7 @@ export function ServiceTemplatePage({ slug }: { slug: string }) {
               Prefer WhatsApp? Message us directly
             </a>
           </div>
-          <LeadForm intent="contact" submitLabel="Start the conversation" successWaMessage={waMessage} />
+          <LeadFlow intent="contact" submitLabel="Send my answers" successWaMessage={waMessage} />
         </div>
       </Section>
 

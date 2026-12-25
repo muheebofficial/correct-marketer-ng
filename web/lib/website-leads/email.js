@@ -87,8 +87,8 @@ async function sendOwnerAlert(lead, reason) {
     if (!process.env.NOTIFY_EMAIL) return;
     return resend({
         from: from(), to: [process.env.NOTIFY_EMAIL],
-        subject: '[Action needed] Website lead not saved to monday.com: ' + lead.email,
-        text: 'The welcome email was sent, but saving to monday.com failed.\nReason: ' + reason + '\n\n' + JSON.stringify(lead, null, 2),
+        subject: '[Action needed] Website lead not saved to the CRM: ' + lead.email,
+        text: 'The welcome email was sent, but saving to the CRM failed.\nReason: ' + reason + '\n\n' + JSON.stringify(lead, null, 2),
     });
 }
 

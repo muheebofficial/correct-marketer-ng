@@ -9,7 +9,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "notify": "node scripts/notify-post.mjs",
-    "mark-notified": "node scripts/mark-notified.mjs"
+    "mark-notified": "node scripts/mark-notified.mjs",
+    "test:leads": "node scripts/test-leads.mjs"
   },
   "dependencies": {
     "next": "^14.2.15",

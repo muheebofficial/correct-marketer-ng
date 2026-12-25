@@ -1,4 +1,4 @@
-import { LeadForm } from "@/components/forms/LeadForm";
+import { LeadFlow } from "@/components/forms/LeadFlow";
 import { FooterCTA } from "@/components/sections/FooterCTA";
 import { PageHero } from "@/components/sections/PageHero";
 import { Heading, Section } from "@/components/ui/Section";
@@ -31,7 +31,7 @@ export default function AuditsPage() {
                 <p className="mt-4 text-lg text-mute">{a.body}</p>
                 <div className="mt-6"><WhatsAppButton message={a.waMessage} source={`audit_${a.slug}`} variant="ghost-dark" label="Ask on WhatsApp instead" /></div>
               </div>
-              <LeadForm intent={a.intent} submitLabel={`Request My ${a.title.replace("Free ", "")}`} successWaMessage={a.waMessage} />
+              <LeadFlow intent={a.intent} submitLabel={`Request My ${a.title.replace("Free ", "")}`} successWaMessage={a.waMessage} />
             </article>
           ))}
         </div>

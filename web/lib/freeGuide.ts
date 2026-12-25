@@ -1,6 +1,7 @@
 import "server-only";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
+import { destinationFor, saveLead } from "@/lib/leads";
 
 const PDF_NAME = "The-Nigerian-Business-Guide-to-Agentic-AI-Automation.pdf";
 const PDF_PATH = path.join(process.cwd(), "private", PDF_NAME);
@@ -44,7 +45,8 @@ const phoneCountries: [string, string][] = [
 ];
 
 export async function freeGuideReadiness(): Promise<"ready" | "configuration" | "pdf"> {
-    const required = ["MONDAY_API_TOKEN", "RESEND_API_KEY", "FROM_EMAIL"];
+    const required = ["RESEND_API_KEY", "FROM_EMAIL"];
+    if (destinationFor("freeguide") !== "clickup") required.push("MONDAY_API_TOKEN");
     if (required.some((key) => !process.env[key])) return "configuration";
     try {
         await access(PDF_PATH);
@@ -136,7 +138,21 @@ function escapeHtml(value: string): string {
     })[character] || character);
 }
 
+/** Saves a guide request to this stream's destination (monday.com, ClickUp or both; see lib/leads/streams.js). */
 export async function saveFreeGuideLead(lead: FreeGuideLead): Promise<void> {
+    await saveLead(
+        "freeguide",
+        {
+            firstName: lead.firstName, lastName: lead.surname, email: lead.email, phone: lead.phone,
+            business: lead.business, budget: lead.budget, challenge: lead.problem, source: "free-guide",
+            page: "/free-guide", submittedAt: lead.submittedAt,
+            extra: [["About the business", lead.description], ["Social", lead.social], ["Website", lead.website]],
+        },
+        () => saveFreeGuideLeadToMonday(lead),
+    );
+}
+
+async function saveFreeGuideLeadToMonday(lead: FreeGuideLead): Promise<void> {
     const config = mondayConfig();
     type FindResult = { items_page_by_column_values: { items: { id: string }[] } };
     let existingId: string | null = null;
@@ -212,7 +228,7 @@ export async function sendFreeGuideOwnerAlert(lead: FreeGuideLead, reason: strin
     await sendResend({
         from: `Muheeb Sulaiman <${process.env.FROM_EMAIL}>`,
         to: [process.env.NOTIFY_EMAIL],
-        subject: `[Action needed] Guide lead not saved to monday.com: ${lead.email}`,
-        text: `The guide was emailed, but saving to monday.com failed.\nReason: ${reason}\n\n${JSON.stringify(lead, null, 2)}`,
+        subject: `[Action needed] Guide lead not saved to the CRM: ${lead.email}`,
+        text: `The guide was emailed, but saving to the CRM failed.\nReason: ${reason}\n\n${JSON.stringify(lead, null, 2)}`,
     });
 }

@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
   ]);
 
   if (crm.status === "rejected") {
-    console.error("monday.com failed:", crm.reason);
+    console.error("Lead save failed:", crm.reason);
     await sendFreeGuideOwnerAlert(lead, "Lead save failed").catch((error) => {
       console.error("Owner alert failed:", error);
     });
